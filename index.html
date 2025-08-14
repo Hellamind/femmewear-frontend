@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>FemmeWear - Women's Garments</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <h1>Welcome to FemmeWear</h1>
+    <p>Trendy women's clothing at your fingertips.</p>
+    <button id="pay-btn">Buy Now - ₹500</button>
+
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <script>
+        document.getElementById("pay-btn").onclick = async function () {
+            const keyData = await fetch("/get-key").then(res => res.json());
+            const orderData = await fetch("/create-order", { method: "POST" }).then(res => res.json());
+
+            const options = {
+                key: keyData.key,
+                amount: orderData.amount,
+                currency: "INR",
+                name: "FemmeWear",
+                description: "Women's Garments Purchase",
+                order_id: orderData.id,
+                handler: function (response) {
+                    alert("Payment successful! ID: " + response.razorpay_payment_id);
+                },
+                theme: { color: "#F37254" }
+            };
+
+            const rzp1 = new Razorpay(options);
+            rzp1.open();
+        }
+    </script>
+</body>
+</html>
